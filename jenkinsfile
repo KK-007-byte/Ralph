@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_ENV = 'production'
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/yourname/yourrepo.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'echo "Building the application..."'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'pytest tests/ --maxfail=1 --disable-warnings -q'
+            }
+        }
+
+        stage('Docker Build & Push') {
+            steps {
+                script {
+                    docker.build('myapp:latest')
+                    // docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
+                    //     docker.image('myapp:latest').push()
+                    // }
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'echo "Deploying to production server..."'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline complete!'
+        }
+    }
+}
